@@ -1,0 +1,20 @@
+{
+  "name": "genzync",
+  "version": "1.0.0",
+  "description": "A platform where people post real-world activities and others can request to join",
+  "scripts": {
+    "server": "cd server && node server.js",
+    "server:dev": "cd server && npx nodemon server.js",
+    "client": "cd client && npm run dev",
+    "dev": "npx concurrently \"npm run server:dev\" \"npm run client\"",
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install"
+  },
+  "keywords": [
+    "genzync",
+    "genz",
+    "sync",
+    "social",
+    "activities"
+  ],
+  "license": "MIT"
+}
