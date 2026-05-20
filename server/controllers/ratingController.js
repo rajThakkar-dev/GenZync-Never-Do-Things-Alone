@@ -34,15 +34,20 @@ const createRating = async (req, res, next) => {
       return res.status(400).json({ message: 'You can only rate after the activity date has passed' });
     }
 
-    // Verify both users were involved in this activity
-    const isCreator = post.creator.toString() === fromUserId.toString() || post.creator.toString() === toUserId;
-    const senderRequest = await JoinRequest.findOne({
-      post: postId,
-      sender: { $in: [fromUserId, toUserId] },
-      status: 'accepted'
-    });
+    // Verify BOTH users participated in this activity.
+    // Participation means: user is the post creator OR has an accepted JoinRequest.
+    const isFromCreator = post.creator.toString() === fromUserId.toString();
+    const isToCreator   = post.creator.toString() === toUserId.toString();
 
-    if (!isCreator && !senderRequest) {
+    const fromJoined = isFromCreator
+      ? true
+      : await JoinRequest.findOne({ post: postId, sender: fromUserId, status: 'accepted' });
+
+    const toJoined = isToCreator
+      ? true
+      : await JoinRequest.findOne({ post: postId, sender: toUserId, status: 'accepted' });
+
+    if (!fromJoined || !toJoined) {
       return res.status(400).json({ message: 'Both users must have participated in this activity' });
     }
 
@@ -103,4 +108,76 @@ const getUserRatings = async (req, res, next) => {
   }
 };
 
-module.exports = { createRating, getUserRatings };
+// @desc    Get past shared activities between current user and target user
+// @route   GET /api/ratings/shared-activities/:userId
+const getSharedActivities = async (req, res, next) => {
+  try {
+    const meId     = req.user._id;
+    const otherId  = req.params.userId;
+    const now      = new Date();
+
+    // Posts created by ME where the other user joined (accepted)
+    const myPosts = await Post.find({ creator: meId, dateTime: { $lt: now } }).lean();
+    const myPostIds = myPosts.map(p => p._id);
+
+    const otherJoinedMyPosts = await JoinRequest.find({
+      post: { $in: myPostIds },
+      sender: otherId,
+      status: 'accepted'
+    }).lean();
+    const otherJoinedMyPostIds = new Set(otherJoinedMyPosts.map(r => r.post.toString()));
+
+    // Posts created by OTHER where I joined (accepted)
+    const otherPosts = await Post.find({ creator: otherId, dateTime: { $lt: now } }).lean();
+    const otherPostIds = otherPosts.map(p => p._id);
+
+    const iJoinedOtherPosts = await JoinRequest.find({
+      post: { $in: otherPostIds },
+      sender: meId,
+      status: 'accepted'
+    }).lean();
+    const iJoinedOtherPostIds = new Set(iJoinedOtherPosts.map(r => r.post.toString()));
+
+    // Posts created by a 3rd party where BOTH me and other have accepted requests
+    // (both are joiners of the same event)
+    const allMyJoined = await JoinRequest.find({ sender: meId, status: 'accepted' }).lean();
+    const allMyJoinedPostIds = allMyJoined.map(r => r.post.toString());
+
+    const allOtherJoined = await JoinRequest.find({ sender: otherId, status: 'accepted' }).lean();
+    const allOtherJoinedPostIdSet = new Set(allOtherJoined.map(r => r.post.toString()));
+
+    const bothJoinedIds = allMyJoinedPostIds.filter(id => allOtherJoinedPostIdSet.has(id));
+    const bothJoinedPosts = bothJoinedIds.length > 0
+      ? await Post.find({ _id: { $in: bothJoinedIds }, dateTime: { $lt: now } })
+          .select('title dateTime location category').lean()
+      : [];
+
+    // Merge all shared posts (deduped)
+    const seen = new Set();
+    const shared = [];
+
+    const addPost = (post) => {
+      const idStr = post._id.toString();
+      if (!seen.has(idStr)) {
+        seen.add(idStr);
+        shared.push(post);
+      }
+    };
+
+    // Posts where other joined my activity
+    myPosts.filter(p => otherJoinedMyPostIds.has(p._id.toString())).forEach(addPost);
+    // Posts where I joined other's activity
+    otherPosts.filter(p => iJoinedOtherPostIds.has(p._id.toString())).forEach(addPost);
+    // Posts where both joined a 3rd-party activity
+    bothJoinedPosts.forEach(addPost);
+
+    // Sort by most recent activity first
+    shared.sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+
+    res.status(200).json({ success: true, activities: shared });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { createRating, getUserRatings, getSharedActivities };
