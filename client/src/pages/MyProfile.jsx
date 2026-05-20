@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Camera, Save, ArrowLeft, Loader2, Check, X, Clock } from 'lucide-react';
+import { Camera, Save, ArrowLeft, Loader2, Check, X, Clock, Star } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { getDefaultAvatar, formatDate } from '../utils/constants';
+import PostCard from '../components/PostCard';
 import toast from 'react-hot-toast';
 
 const MyProfile = () => {
@@ -13,14 +14,25 @@ const MyProfile = () => {
   const [form, setForm] = useState({ name: '', bio: '', city: '', interests: '' });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+
+  // Requests
   const [requests, setRequests] = useState([]);
   const [outgoing, setOutgoing] = useState([]);
+
+  // Profile content (posts / joined / ratings)
+  const [postsCreated, setPostsCreated] = useState([]);
+  const [activitiesJoined, setActivitiesJoined] = useState([]);
+  const [ratings, setRatings] = useState([]);
+  const [buddyCount, setBuddyCount] = useState(0);
+  const [profileLoading, setProfileLoading] = useState(true);
+
   const [activeTab, setActiveTab] = useState('requests');
 
   useEffect(() => {
     if (user) {
       setForm({ name: user.name || '', bio: user.bio || '', city: user.city || '', interests: user.interests?.join(', ') || '' });
       fetchRequests();
+      fetchMyProfileData();
     }
   }, [user]);
 
@@ -30,6 +42,22 @@ const MyProfile = () => {
       setRequests(inc.data.requests);
       setOutgoing(out.data.requests);
     } catch {}
+  };
+
+  const fetchMyProfileData = async () => {
+    if (!user) return;
+    setProfileLoading(true);
+    try {
+      const [profileRes, ratingsRes] = await Promise.all([
+        api.get(`/users/${user._id}`),
+        api.get(`/ratings/${user._id}`)
+      ]);
+      setPostsCreated(profileRes.data.postsCreated || []);
+      setActivitiesJoined(profileRes.data.activitiesJoined || []);
+      setBuddyCount(profileRes.data.buddyCount || 0);
+      setRatings(ratingsRes.data.ratings || []);
+    } catch {}
+    finally { setProfileLoading(false); }
   };
 
   const handleSave = async (e) => {
@@ -71,8 +99,11 @@ const MyProfile = () => {
   const pendingCount = requests.filter(r => r.status === 'pending').length;
 
   const tabs = [
-    { key: 'requests', label: 'Incoming Requests', count: pendingCount },
-    { key: 'outgoing', label: 'My Requests', count: outgoing.length },
+    { key: 'requests',  label: 'Incoming',   count: pendingCount,           color: 'var(--hot-pink)' },
+    { key: 'outgoing',  label: 'My Requests', count: outgoing.length,        color: 'var(--hot-pink)' },
+    { key: 'posts',     label: 'My Posts',    count: postsCreated.length,    color: 'var(--cyber-lime)' },
+    { key: 'joined',    label: 'Joined',      count: activitiesJoined.length, color: 'var(--cyber-lime)' },
+    { key: 'ratings',   label: 'Ratings',     count: ratings.length,          color: '#f59e0b' },
   ];
 
   return (
@@ -144,6 +175,20 @@ const MyProfile = () => {
                       ))}
                     </div>
                   )}
+                  {/* Stats row */}
+                  <div className="brutal-card" style={{ display: 'inline-flex', overflow: 'hidden', marginBottom: 12 }}>
+                    {[
+                      { val: postsCreated.length, label: 'Activities' },
+                      { val: buddyCount, label: 'Buddies' },
+                      { val: user.rating > 0 ? `${user.rating.toFixed(1)}⭐` : '—', label: `${user.ratingCount || 0} ratings` },
+                    ].map((s, i) => (
+                      <div key={i} style={{ padding: '8px 16px', borderRight: i < 2 ? '2px solid #000' : 'none', textAlign: 'center' }}>
+                        <p className="font-display" style={{ fontSize: 18 }}>{s.val}</p>
+                        <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', fontSize: 9 }}>{s.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <br />
                   <button onClick={() => setEditing(true)} className="btn-secondary" style={{ padding: '7px 14px', fontSize: 12 }}>Edit Profile</button>
                 </>
               )}
@@ -152,14 +197,14 @@ const MyProfile = () => {
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: 6, marginBottom: 16, background: '#fff', border: '2px solid #000', borderRadius: 4, padding: 6, boxShadow: 'var(--brutal-shadow)' }}>
+        <div style={{ display: 'flex', gap: 4, marginBottom: 16, background: '#fff', border: '2px solid #000', borderRadius: 4, padding: 5, boxShadow: 'var(--brutal-shadow)', flexWrap: 'wrap' }}>
           {tabs.map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key)}
               className={`brutal-tab ${activeTab === t.key ? 'active' : ''}`}
-              style={{ flex: 1, fontSize: 11 }}>
+              style={{ flex: '1 1 auto', fontSize: 10 }}>
               {t.label}
               {t.count > 0 && (
-                <span style={{ marginLeft: 6, background: activeTab === t.key ? '#000' : 'var(--hot-pink)', color: '#fff', border: '1px solid #000', borderRadius: 9999, padding: '1px 6px', fontSize: 9 }}>
+                <span style={{ marginLeft: 5, background: activeTab === t.key ? '#000' : t.color, color: activeTab === t.key ? t.color : '#000', border: '1px solid #000', borderRadius: 9999, padding: '1px 5px', fontSize: 8 }}>
                   {t.count}
                 </span>
               )}
@@ -167,7 +212,7 @@ const MyProfile = () => {
           ))}
         </div>
 
-        {/* Incoming requests */}
+        {/* ── Incoming requests ── */}
         {activeTab === 'requests' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {requests.length === 0
@@ -218,7 +263,7 @@ const MyProfile = () => {
           </div>
         )}
 
-        {/* Outgoing requests */}
+        {/* ── Outgoing requests ── */}
         {activeTab === 'outgoing' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {outgoing.length === 0
@@ -246,6 +291,81 @@ const MyProfile = () => {
                 ))
             }
           </div>
+        )}
+
+        {/* ── My Posts ── */}
+        {activeTab === 'posts' && (
+          profileLoading
+            ? <div style={{ textAlign: 'center', padding: '48px 0' }}><div style={{ width: 32, height: 32, border: '4px solid #000', borderTopColor: 'var(--cyber-lime)', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'inline-block' }} /></div>
+            : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
+                {postsCreated.length > 0
+                  ? postsCreated.map(p => <PostCard key={p._id} post={{ ...p, creator: user }} />)
+                  : <div className="brutal-card" style={{ gridColumn: '1/-1', textAlign: 'center', padding: '48px 20px' }}>
+                      <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No activities posted yet</p>
+                    </div>
+                }
+              </div>
+        )}
+
+        {/* ── Joined Activities ── */}
+        {activeTab === 'joined' && (
+          profileLoading
+            ? <div style={{ textAlign: 'center', padding: '48px 0' }}><div style={{ width: 32, height: 32, border: '4px solid #000', borderTopColor: 'var(--cyber-lime)', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'inline-block' }} /></div>
+            : <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {activitiesJoined.length > 0
+                  ? activitiesJoined.map(p => (
+                      <Link key={p._id} to={`/post/${p._id}`} style={{ textDecoration: 'none' }}>
+                        <div className="brutal-card" style={{ padding: '14px 18px', transition: 'transform 0.08s, box-shadow 0.08s' }}
+                          onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '6px 6px 0 0 #000'; }}
+                          onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'var(--brutal-shadow)'; }}>
+                          <h3 className="font-headline" style={{ fontSize: 15, color: '#000' }}>{p.title}</h3>
+                          <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginTop: 4 }}>{formatDate(p.dateTime)} · {p.location?.city}</p>
+                        </div>
+                      </Link>
+                    ))
+                  : <div className="brutal-card" style={{ textAlign: 'center', padding: '48px 20px' }}>
+                      <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No activities joined yet</p>
+                    </div>
+                }
+              </div>
+        )}
+
+        {/* ── Ratings received ── */}
+        {activeTab === 'ratings' && (
+          profileLoading
+            ? <div style={{ textAlign: 'center', padding: '48px 0' }}><div style={{ width: 32, height: 32, border: '4px solid #000', borderTopColor: 'var(--cyber-lime)', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'inline-block' }} /></div>
+            : <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {ratings.length > 0
+                  ? ratings.map(r => (
+                      <div key={r._id} className="brutal-card" style={{ padding: '16px 18px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                          <Link to={`/profile/${r.from?._id}`} style={{ textDecoration: 'none', flexShrink: 0 }}>
+                            {r.from?.profilePhoto
+                              ? <img src={r.from.profilePhoto} alt="" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', border: '2px solid #000' }} />
+                              : <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--cyber-lime)', border: '2px solid #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 12 }}>
+                                  {getDefaultAvatar(r.from?.name)}
+                                </div>
+                            }
+                          </Link>
+                          <div style={{ flex: 1 }}>
+                            <Link to={`/profile/${r.from?._id}`} className="font-headline" style={{ fontSize: 13, color: '#000', textDecoration: 'none' }}>{r.from?.name}</Link>
+                            <div style={{ display: 'flex', gap: 3, marginTop: 2 }}>
+                              {[1,2,3,4,5].map(s => (
+                                <Star key={s} size={12} style={{ fill: s <= r.stars ? '#f59e0b' : 'transparent', color: s <= r.stars ? '#f59e0b' : '#d1d5db' }} />
+                              ))}
+                            </div>
+                          </div>
+                          <span className="font-label-caps" style={{ fontSize: 9, color: 'var(--on-surface-muted)' }}>{formatDate(r.createdAt)}</span>
+                        </div>
+                        {r.review && <p style={{ fontSize: 13, color: 'var(--on-surface-muted)', lineHeight: 1.6, paddingLeft: 46 }}>{r.review}</p>}
+                        {r.post && <p className="font-label-caps" style={{ fontSize: 9, color: 'var(--on-surface-muted)', marginTop: 4, paddingLeft: 46 }}>For: {r.post.title}</p>}
+                      </div>
+                    ))
+                  : <div className="brutal-card" style={{ textAlign: 'center', padding: '48px 20px' }}>
+                      <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No ratings received yet</p>
+                    </div>
+                }
+              </div>
         )}
       </div>
 

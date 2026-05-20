@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Menu, X, Plus, MessageCircle, User, LogOut, Compass, Zap } from 'lucide-react';
+import { Menu, X, Plus, MessageCircle, User, LogOut, Compass } from 'lucide-react';
+import GenZyncLogo from '../assets/GenZync-logo.png';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -24,9 +25,7 @@ const Navbar = () => {
 
           {/* Logo */}
           <Link to={user ? '/feed' : '/'} style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
-            <div style={{ width: 36, height: 36, background: 'var(--cyber-lime)', border: '2px solid #000', boxShadow: '3px 3px 0 0 #000', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Zap size={20} fill="#000" color="#000" />
-            </div>
+            <img src={GenZyncLogo} alt="GenZync" style={{ width: 36, height: 36, objectFit: 'contain' }} />
             <span className="font-headline" style={{ fontSize: 18, color: '#000', display: 'none' }} id="nav-brand">
               GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span>
             </span>

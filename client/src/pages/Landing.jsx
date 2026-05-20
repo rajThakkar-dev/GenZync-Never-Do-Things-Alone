@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Navigate } from 'react-router-dom';
 import { Users, Zap, MessageCircle, Star, MapPin, ArrowRight, Coffee, Dumbbell, Palette, Gamepad2, Mountain, Music } from 'lucide-react';
+import GenZyncLogo from '../assets/GenZync-logo.png';
 
 const Landing = () => {
   const { user } = useAuth();
@@ -29,9 +30,7 @@ const Landing = () => {
       <nav style={{ background: '#fff', borderBottom: '4px solid #000', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 60 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 34, height: 34, background: 'var(--cyber-lime)', border: '2px solid #000', boxShadow: '3px 3px 0 0 #000', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Zap size={18} fill="#000" color="#000" />
-            </div>
+            <img src={GenZyncLogo} alt="GenZync" style={{ width: 34, height: 34, objectFit: 'contain' }} />
             <span className="font-headline" style={{ fontSize: 18 }}>GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span></span>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -178,9 +177,7 @@ const Landing = () => {
       <footer style={{ borderTop: '4px solid #000', background: '#fff', padding: '20px' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ width: 30, height: 30, background: 'var(--cyber-lime)', border: '2px solid #000', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Zap size={16} fill="#000" color="#000" />
-            </div>
+            <img src={GenZyncLogo} alt="GenZync" style={{ width: 30, height: 30, objectFit: 'contain' }} />
             <span className="font-headline" style={{ fontSize: 14 }}>GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span></span>
           </div>
           <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>© 2026 GenZync. Find your people.</p>

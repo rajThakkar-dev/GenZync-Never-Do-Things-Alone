@@ -99,59 +99,15 @@ const Profile = () => {
     try {
       const { data } = await api.get(`/ratings/${id}`);
       setRatings(data.ratings);
-    } catch {}
+    } catch { }
   };
 
   /* Fetch past activities where both users participated */
   const handleOpenRatingFlow = async () => {
     setLoadingActivities(true);
     try {
-      // Fetch posts created by target user (they're the "creator" side)
-      const { data: targetData } = await api.get(`/users/${id}`);
-      const createdByTarget = targetData.postsCreated || [];
-
-      // Fetch activities joined by current user that are now past
-      const { data: meData } = await api.get(`/users/${currentUser._id}`);
-      const joinedByMe = meData.activitiesJoined || [];
-
-      // Combine: expired posts where either:
-      //   - target created it and it's in my joined list
-      //   - I created it and target joined it (they're in activitiesJoined of target)
-      const targetJoined = targetData.activitiesJoined || [];
-
-      const now = new Date();
-
-      const shared = [];
-      const seen = new Set();
-
-      // Posts created by target that I joined
-      for (const p of joinedByMe) {
-        if (p.creator === id || p.creator?._id === id) {
-          if (new Date(p.dateTime) < now && !seen.has(p._id)) {
-            shared.push(p);
-            seen.add(p._id);
-          }
-        }
-      }
-      // Posts created by me that target joined
-      for (const p of targetJoined) {
-        if (p.creator === currentUser._id || p.creator?._id === currentUser._id) {
-          if (new Date(p.dateTime) < now && !seen.has(p._id)) {
-            shared.push(p);
-            seen.add(p._id);
-          }
-        }
-      }
-      // Posts created by target that are past (target might be rateable as creator)
-      for (const p of createdByTarget) {
-        if (new Date(p.dateTime) < now && !seen.has(p._id)) {
-          // Include if I joined it (check joinedByMe again)
-          const didIJoin = joinedByMe.some(j => j._id === p._id);
-          if (didIJoin) { shared.push(p); seen.add(p._id); }
-        }
-      }
-
-      setSharedActivities(shared);
+      const { data } = await api.get(`/ratings/shared-activities/${id}`);
+      setSharedActivities(data.activities || []);
       setPickerOpen(true);
     } catch (err) {
       toast.error('Could not load shared activities');
@@ -167,14 +123,20 @@ const Profile = () => {
   };
 
   const handleRatingSubmit = async ({ stars, review }) => {
-    await api.post(`/ratings/${id}`, {
-      stars,
-      review,
-      postId: selectedActivity._id,
-    });
-    toast.success('Rating submitted! ⭐');
-    fetchRatings();        // refresh ratings tab
-    fetchProfile();        // refresh star count in header
+    try {
+      await api.post(`/ratings/${id}`, {
+        stars,
+        review,
+        postId: selectedActivity._id,
+      });
+      toast.success('Rating submitted! ⭐');
+      fetchRatings();        // refresh ratings tab
+      fetchProfile();        // refresh star count in header
+    } catch (err) {
+      const msg = err.message || 'Failed to submit rating';
+      toast.error(msg);
+      throw err; // re-throw so RatingModal resets its submitting state
+    }
   };
 
   if (loading) return (
@@ -211,8 +173,8 @@ const Profile = () => {
               {profileUser.profilePhoto
                 ? <img src={profileUser.profilePhoto} alt="" style={{ width: 100, height: 100, borderRadius: '50%', objectFit: 'cover', border: '4px solid #000', boxShadow: '5px 5px 0 0 #000' }} />
                 : <div style={{ width: 100, height: 100, borderRadius: '50%', background: 'var(--cyber-lime)', border: '4px solid #000', boxShadow: '5px 5px 0 0 #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 32 }}>
-                    {getDefaultAvatar(profileUser.name)}
-                  </div>
+                  {getDefaultAvatar(profileUser.name)}
+                </div>
               }
             </div>
 
@@ -303,8 +265,8 @@ const Profile = () => {
             {postsCreated?.length > 0
               ? postsCreated.map(p => <PostCard key={p._id} post={{ ...p, creator: profileUser }} />)
               : <div className="brutal-card" style={{ gridColumn: '1/-1', textAlign: 'center', padding: '48px 20px' }}>
-                  <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No activities posted yet</p>
-                </div>
+                <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No activities posted yet</p>
+              </div>
             }
           </div>
         )}
@@ -313,18 +275,18 @@ const Profile = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {activitiesJoined?.length > 0
               ? activitiesJoined.map(p => (
-                  <Link key={p._id} to={`/post/${p._id}`} style={{ textDecoration: 'none' }}>
-                    <div className="brutal-card" style={{ padding: '14px 18px', transition: 'transform 0.08s, box-shadow 0.08s' }}
-                      onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '6px 6px 0 0 #000'; }}
-                      onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'var(--brutal-shadow)'; }}>
-                      <h3 className="font-headline" style={{ fontSize: 15, color: '#000' }}>{p.title}</h3>
-                      <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginTop: 4 }}>{formatDate(p.dateTime)} · {p.location?.city}</p>
-                    </div>
-                  </Link>
-                ))
+                <Link key={p._id} to={`/post/${p._id}`} style={{ textDecoration: 'none' }}>
+                  <div className="brutal-card" style={{ padding: '14px 18px', transition: 'transform 0.08s, box-shadow 0.08s' }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '6px 6px 0 0 #000'; }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'var(--brutal-shadow)'; }}>
+                    <h3 className="font-headline" style={{ fontSize: 15, color: '#000' }}>{p.title}</h3>
+                    <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginTop: 4 }}>{formatDate(p.dateTime)} · {p.location?.city}</p>
+                  </div>
+                </Link>
+              ))
               : <div className="brutal-card" style={{ textAlign: 'center', padding: '48px 20px' }}>
-                  <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No activities joined yet</p>
-                </div>
+                <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No activities joined yet</p>
+              </div>
             }
           </div>
         )}
@@ -333,28 +295,28 @@ const Profile = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {ratings.length > 0
               ? ratings.map(r => (
-                  <div key={r._id} className="brutal-card" style={{ padding: '16px 18px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                      <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--cyber-lime)', border: '2px solid #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 12 }}>
-                        {getDefaultAvatar(r.from?.name)}
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <p className="font-headline" style={{ fontSize: 13 }}>{r.from?.name}</p>
-                        <div style={{ display: 'flex', gap: 3, marginTop: 2 }}>
-                          {[1,2,3,4,5].map(s => (
-                            <Star key={s} size={12} style={{ fill: s <= r.stars ? '#f59e0b' : 'transparent', color: s <= r.stars ? '#f59e0b' : '#d1d5db' }} />
-                          ))}
-                        </div>
-                      </div>
-                      <span className="font-label-caps" style={{ fontSize: 9, color: 'var(--on-surface-muted)' }}>{formatDate(r.createdAt)}</span>
+                <div key={r._id} className="brutal-card" style={{ padding: '16px 18px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                    <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--cyber-lime)', border: '2px solid #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 12 }}>
+                      {getDefaultAvatar(r.from?.name)}
                     </div>
-                    {r.review && <p style={{ fontSize: 13, color: 'var(--on-surface-muted)', lineHeight: 1.6, paddingLeft: 46 }}>{r.review}</p>}
-                    {r.post && <p className="font-label-caps" style={{ fontSize: 9, color: 'var(--on-surface-muted)', marginTop: 4, paddingLeft: 46 }}>For: {r.post.title}</p>}
+                    <div style={{ flex: 1 }}>
+                      <p className="font-headline" style={{ fontSize: 13 }}>{r.from?.name}</p>
+                      <div style={{ display: 'flex', gap: 3, marginTop: 2 }}>
+                        {[1, 2, 3, 4, 5].map(s => (
+                          <Star key={s} size={12} style={{ fill: s <= r.stars ? '#f59e0b' : 'transparent', color: s <= r.stars ? '#f59e0b' : '#d1d5db' }} />
+                        ))}
+                      </div>
+                    </div>
+                    <span className="font-label-caps" style={{ fontSize: 9, color: 'var(--on-surface-muted)' }}>{formatDate(r.createdAt)}</span>
                   </div>
-                ))
-              : <div className="brutal-card" style={{ textAlign: 'center', padding: '48px 20px' }}>
-                  <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No ratings yet</p>
+                  {r.review && <p style={{ fontSize: 13, color: 'var(--on-surface-muted)', lineHeight: 1.6, paddingLeft: 46 }}>{r.review}</p>}
+                  {r.post && <p className="font-label-caps" style={{ fontSize: 9, color: 'var(--on-surface-muted)', marginTop: 4, paddingLeft: 46 }}>For: {r.post.title}</p>}
                 </div>
+              ))
+              : <div className="brutal-card" style={{ textAlign: 'center', padding: '48px 20px' }}>
+                <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>No ratings yet</p>
+              </div>
             }
           </div>
         )}
