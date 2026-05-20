@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Eye, EyeOff, UserPlus, Zap } from 'lucide-react';
+import { Eye, EyeOff, UserPlus } from 'lucide-react';
+import GenZyncLogo from '../assets/GenZync-logo.png';
 import toast from 'react-hot-toast';
 
 const Register = () => {
@@ -34,9 +35,7 @@ const Register = () => {
       <div style={{ width: '100%', maxWidth: 440 }} className="animate-fade-in-up">
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-            <div style={{ width: 44, height: 44, background: 'var(--cyber-lime)', border: '3px solid #000', boxShadow: '4px 4px 0 0 #000', borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Zap size={24} fill="#000" color="#000" />
-            </div>
+            <img src={GenZyncLogo} alt="GenZync" style={{ width: 44, height: 44, objectFit: 'contain' }} />
             <span className="font-headline" style={{ fontSize: 22, color: '#000' }}>GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span></span>
           </Link>
           <h1 className="font-display" style={{ fontSize: 34, textTransform: 'uppercase', color: '#000' }}>JOIN THE PULSE</h1>
