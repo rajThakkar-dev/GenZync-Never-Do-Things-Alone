@@ -35,26 +35,26 @@ const Login = () => {
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
             <img src={GenZyncLogo} alt="GenZync" style={{ width: 44, height: 44, objectFit: 'contain' }} />
-            <span className="font-headline" style={{ fontSize: 22, color: '#000' }}>GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span></span>
+            <span className="font-headline" style={{ fontSize: 22, color: 'var(--on-surface)' }}>GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span></span>
           </Link>
-          <h1 className="font-display" style={{ fontSize: 36, textTransform: 'uppercase', color: '#000' }}>WELCOME BACK</h1>
+          <h1 className="font-display" style={{ fontSize: 36, textTransform: 'uppercase', color: 'var(--on-surface)' }}>WELCOME BACK</h1>
           <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginTop: 4 }}>Log in to find your next buddy</p>
         </div>
 
         <div className="brutal-card" style={{ padding: 28 }}>
           {/* Header strip */}
-          <div style={{ background: 'var(--cyber-lime)', margin: '-28px -28px 24px', padding: '10px 24px', borderBottom: '2px solid #000' }}>
-            <p className="font-headline" style={{ fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.05em' }}>🔐 Sign In</p>
+          <div style={{ background: 'var(--cyber-lime)', margin: '-28px -28px 24px', padding: '10px 24px', borderBottom: '2px solid var(--stroke)' }}>
+            <p className="font-headline" style={{ fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#000' }}>🔐 Sign In</p>
           </div>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div>
-              <label className="font-label-caps" style={{ display: 'block', marginBottom: 6, color: '#000' }}>Email</label>
+              <label className="font-label-caps" style={{ display: 'block', marginBottom: 6, color: 'var(--on-surface)' }}>Email</label>
               <input type="email" name="email" value={formData.email} onChange={handleChange}
                 className="input-field" placeholder="john@example.com" required />
             </div>
             <div>
-              <label className="font-label-caps" style={{ display: 'block', marginBottom: 6, color: '#000' }}>Password</label>
+              <label className="font-label-caps" style={{ display: 'block', marginBottom: 6, color: 'var(--on-surface)' }}>Password</label>
               <div style={{ position: 'relative' }}>
                 <input type={showPassword ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange}
                   className="input-field" placeholder="Enter your password" style={{ paddingRight: 44 }} required />

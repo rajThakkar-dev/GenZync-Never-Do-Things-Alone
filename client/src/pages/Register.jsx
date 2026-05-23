@@ -36,14 +36,14 @@ const Register = () => {
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
             <img src={GenZyncLogo} alt="GenZync" style={{ width: 44, height: 44, objectFit: 'contain' }} />
-            <span className="font-headline" style={{ fontSize: 22, color: '#000' }}>GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span></span>
+            <span className="font-headline" style={{ fontSize: 22, color: 'var(--on-surface)' }}>GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span></span>
           </Link>
-          <h1 className="font-display" style={{ fontSize: 34, textTransform: 'uppercase', color: '#000' }}>JOIN THE PULSE</h1>
+          <h1 className="font-display" style={{ fontSize: 34, textTransform: 'uppercase', color: 'var(--on-surface)' }}>JOIN THE PULSE</h1>
           <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginTop: 4 }}>Start finding buddies for your next adventure</p>
         </div>
 
         <div className="brutal-card" style={{ padding: 28 }}>
-          <div style={{ background: 'var(--hot-pink)', margin: '-28px -28px 24px', padding: '10px 24px', borderBottom: '2px solid #000' }}>
+          <div style={{ background: 'var(--hot-pink)', margin: '-28px -28px 24px', padding: '10px 24px', borderBottom: '2px solid var(--stroke)' }}>
             <p className="font-headline" style={{ fontSize: 14, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#fff' }}>🚀 Create Account</p>
           </div>
 
@@ -53,14 +53,14 @@ const Register = () => {
               { label: 'Email', name: 'email', type: 'email', placeholder: 'john@example.com' },
             ].map(field => (
               <div key={field.name}>
-                <label className="font-label-caps" style={{ display: 'block', marginBottom: 6 }}>{field.label}</label>
+                <label className="font-label-caps" style={{ display: 'block', marginBottom: 6, color: 'var(--on-surface)' }}>{field.label}</label>
                 <input type={field.type} name={field.name} value={formData[field.name]} onChange={handleChange}
                   className="input-field" placeholder={field.placeholder} required />
               </div>
             ))}
 
             <div>
-              <label className="font-label-caps" style={{ display: 'block', marginBottom: 6 }}>Password</label>
+              <label className="font-label-caps" style={{ display: 'block', marginBottom: 6, color: 'var(--on-surface)' }}>Password</label>
               <div style={{ position: 'relative' }}>
                 <input type={showPassword ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange}
                   className="input-field" placeholder="Min 6 characters" style={{ paddingRight: 44 }} required />
@@ -72,7 +72,7 @@ const Register = () => {
             </div>
 
             <div>
-              <label className="font-label-caps" style={{ display: 'block', marginBottom: 6 }}>Confirm Password</label>
+              <label className="font-label-caps" style={{ display: 'block', marginBottom: 6, color: 'var(--on-surface)' }}>Confirm Password</label>
               <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange}
                 className="input-field" placeholder="Repeat password" required />
             </div>

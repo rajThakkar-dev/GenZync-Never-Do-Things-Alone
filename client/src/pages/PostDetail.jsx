@@ -65,7 +65,7 @@ const PostDetail = () => {
 
   if (loading) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: 36, height: 36, border: '4px solid #000', borderTopColor: 'var(--cyber-lime)', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
+      <div style={{ width: 36, height: 36, border: '4px solid var(--stroke)', borderTopColor: 'var(--cyber-lime)', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
@@ -76,7 +76,8 @@ const PostDetail = () => {
   const fillPct = (post.currentBuddies / post.maxBuddies) * 100;
 
   const statusText = isExpired ? '⏰ EXPIRED' : post.status === 'closed' ? '🔒 FULL' : '🟢 OPEN';
-  const statusBg = isExpired ? '#fee2e2' : post.status === 'closed' ? '#fef3c7' : '#dcfce7';
+  const statusBg = isExpired ? 'var(--status-error-bg)' : post.status === 'closed' ? 'var(--status-warning-bg)' : 'var(--status-success-bg)';
+  const statusColor = isExpired ? 'var(--status-error-text)' : post.status === 'closed' ? 'var(--status-warning-text)' : 'var(--status-success-text)';
 
   return (
     <div style={{ minHeight: '100vh', padding: '32px 20px' }}>
@@ -87,9 +88,9 @@ const PostDetail = () => {
 
         <div className="brutal-card animate-fade-in-up" style={{ overflow: 'hidden' }}>
           {/* Header strip */}
-          <div style={{ background: 'var(--deep-purple)', padding: '14px 24px', borderBottom: '2px solid #000', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ background: 'var(--deep-purple)', padding: '14px 24px', borderBottom: '2px solid var(--stroke)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <CategoryBadge category={post.category} size="md" />
-            <span className="font-label-caps" style={{ background: statusBg, border: '1px solid #000', borderRadius: 9999, padding: '4px 12px', fontSize: 10 }}>
+            <span className="font-label-caps" style={{ background: statusBg, color: statusColor, border: '1px solid var(--stroke)', borderRadius: 9999, padding: '4px 12px', fontSize: 10 }}>
               {statusText}
             </span>
           </div>
@@ -108,13 +109,13 @@ const PostDetail = () => {
               </form>
             ) : (
               <>
-                <h1 className="font-headline" style={{ fontSize: 'clamp(20px,4vw,30px)', marginBottom: 10, lineHeight: 1.3 }}>{post.title}</h1>
+                <h1 className="font-headline" style={{ fontSize: 'clamp(20px,4vw,30px)', marginBottom: 10, lineHeight: 1.3, color: 'var(--on-surface)' }}>{post.title}</h1>
                 <p style={{ color: 'var(--on-surface-muted)', lineHeight: 1.7, marginBottom: 20 }}>{post.description}</p>
               </>
             )}
 
             {/* Meta info */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20, padding: 16, background: 'var(--bg)', border: '2px solid #000', borderRadius: 4 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20, padding: 16, background: 'var(--bg)', border: '2px solid var(--stroke)', borderRadius: 4 }}>
               {[
                 { icon: <Calendar size={14} color="var(--electric-blue)" />, text: formatDate(post.dateTime) },
                 { icon: <Clock size={14} color="var(--electric-blue)" />, text: formatTime(post.dateTime) },
@@ -123,13 +124,13 @@ const PostDetail = () => {
               ].map((item, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }} className="font-label-caps">
                   {item.icon}
-                  <span style={{ fontSize: 11, color: '#000' }}>{item.text}</span>
+                  <span style={{ fontSize: 11, color: 'var(--on-surface)' }}>{item.text}</span>
                 </div>
               ))}
             </div>
 
             {/* Progress bar */}
-            <div style={{ height: 10, background: '#e2e2e9', border: '2px solid #000', borderRadius: 0, overflow: 'hidden', marginBottom: 20 }}>
+            <div style={{ height: 10, background: 'var(--stroke-light)', border: '2px solid var(--stroke)', borderRadius: 0, overflow: 'hidden', marginBottom: 20 }}>
               <div style={{ height: '100%', background: 'var(--cyber-lime)', width: `${fillPct}%`, transition: 'width 0.5s ease' }} />
             </div>
 
@@ -141,13 +142,13 @@ const PostDetail = () => {
               <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginBottom: 10 }}>Organized by</p>
               <Link to={`/profile/${post.creator?._id}`} style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12 }}>
                 {post.creator?.profilePhoto
-                  ? <img src={post.creator.profilePhoto} alt="" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', border: '3px solid #000' }} />
-                  : <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--cyber-lime)', border: '3px solid #000', boxShadow: '3px 3px 0 0 #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 16 }}>
+                  ? <img src={post.creator.profilePhoto} alt="" style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', border: '3px solid var(--stroke)' }} />
+                  : <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--cyber-lime)', border: '3px solid var(--stroke)', boxShadow: '3px 3px 0 0 var(--stroke)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 16, color: '#000' }}>
                       {getDefaultAvatar(post.creator?.name)}
                     </div>
                 }
                 <div>
-                  <p className="font-headline" style={{ fontSize: 16 }}>{post.creator?.name}</p>
+                  <p className="font-headline" style={{ fontSize: 16, color: 'var(--on-surface)' }}>{post.creator?.name}</p>
                   <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)' }}>
                     {post.creator?.city || 'No city'} {post.creator?.rating > 0 && `• ⭐ ${post.creator.rating.toFixed(1)}`}
                   </p>
@@ -162,10 +163,10 @@ const PostDetail = () => {
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {buddies.map(b => (
                     <Link key={b._id} to={`/profile/${b._id}`}
-                      style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6, background: '#fff', border: '2px solid #000', borderRadius: 9999, padding: '4px 10px', boxShadow: '2px 2px 0 0 #000', fontSize: 13, fontWeight: 600, color: '#000' }}>
+                      style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6, background: 'var(--surface)', border: '2px solid var(--stroke)', borderRadius: 9999, padding: '4px 10px', boxShadow: '2px 2px 0 0 var(--stroke)', fontSize: 13, fontWeight: 600, color: 'var(--on-surface)' }}>
                       {b.profilePhoto
-                        ? <img src={b.profilePhoto} alt="" style={{ width: 22, height: 22, borderRadius: '50%', border: '1px solid #000' }} />
-                        : <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--cyber-lime)', border: '1px solid #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 900, fontFamily: 'Montserrat' }}>{getDefaultAvatar(b.name)}</div>
+                        ? <img src={b.profilePhoto} alt="" style={{ width: 22, height: 22, borderRadius: '50%', border: '1px solid var(--stroke)' }} />
+                        : <div style={{ width: 22, height: 22, borderRadius: '50%', background: 'var(--cyber-lime)', border: '1px solid var(--stroke)', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 900, fontFamily: 'Montserrat' }}>{getDefaultAvatar(b.name)}</div>
                       }
                       {b.name}
                     </Link>
@@ -175,7 +176,7 @@ const PostDetail = () => {
             )}
 
             {/* Stitch line */}
-            <div style={{ height: 2, background: '#000', marginBottom: 20 }} />
+            <div style={{ height: 2, background: 'var(--stroke)', marginBottom: 20 }} />
 
             {/* Actions */}
             {isCreator ? (
@@ -191,7 +192,7 @@ const PostDetail = () => {
               !isExpired && post.status === 'open' ? (
                 userRequestStatus === 'accepted' ? (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-                    <span className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#dcfce7', border: '2px solid #000', borderRadius: 4, padding: '8px 14px', color: '#14532d' }}>
+                    <span className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--status-success-bg)', border: '2px solid var(--stroke)', borderRadius: 4, padding: '8px 14px', color: 'var(--status-success-text)' }}>
                       <Check size={16} /> You're in!
                     </span>
                     <Link to={`/chat/${post.creator?._id}`} className="btn-primary" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
@@ -199,17 +200,17 @@ const PostDetail = () => {
                     </Link>
                   </div>
                 ) : userRequestStatus === 'pending' ? (
-                  <span className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#fef3c7', border: '2px solid #000', borderRadius: 4, padding: '12px 16px' }}>
+                  <span className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--status-warning-bg)', color: 'var(--status-warning-text)', border: '2px solid var(--stroke)', borderRadius: 4, padding: '12px 16px' }}>
                     ⏳ Request pending — hang tight!
                   </span>
                 ) : userRequestStatus === 'declined' ? (
-                  <span className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#fee2e2', border: '2px solid #000', borderRadius: 4, padding: '12px 16px', color: '#991b1b' }}>
+                  <span className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--status-error-bg)', border: '2px solid var(--stroke)', borderRadius: 4, padding: '12px 16px', color: 'var(--status-error-text)' }}>
                     <X size={16} /> Request declined
                   </span>
                 ) : (
                   <button onClick={handleJoinRequest} disabled={requesting} className="btn-pink" style={{ width: '100%', padding: '14px', fontSize: 14 }}>
                     {requesting
-                      ? <div style={{ width: 20, height: 20, border: '3px solid #fff', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+                      ? <div style={{ width: 20, height: 20, border: '3px solid var(--stroke)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
                       : <><UserPlus size={18} /> Request to Join</>
                     }
                   </button>
