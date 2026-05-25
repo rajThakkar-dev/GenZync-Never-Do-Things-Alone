@@ -4,11 +4,12 @@ import { MapPin, Calendar, Users, Tag, FileText, AlignLeft, ArrowLeft, Send } fr
 import api from '../utils/api';
 import { CATEGORIES } from '../utils/constants';
 import toast from 'react-hot-toast';
+import LocationPicker from '../components/LocationPicker';
 
 const CreatePost = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ title: '', description: '', category: '', dateTime: '', city: '', area: '', maxBuddies: 2 });
+  const [form, setForm] = useState({ title: '', description: '', category: '', dateTime: '', city: '', area: '', lat: null, lng: null, address: '', maxBuddies: 2 });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -21,7 +22,19 @@ const CreatePost = () => {
     if (new Date(form.dateTime) <= new Date()) { toast.error('Activity date must be in the future'); return; }
     setLoading(true);
     try {
-      const postData = { title: form.title, description: form.description, category: form.category, dateTime: form.dateTime, location: { city: form.city, area: form.area }, maxBuddies: form.maxBuddies };
+      const postData = { 
+        title: form.title, 
+        description: form.description, 
+        category: form.category, 
+        dateTime: form.dateTime, 
+        location: { 
+          city: form.city, 
+          area: form.area,
+          address: form.address,
+          coordinates: (form.lat && form.lng) ? { lat: form.lat, lng: form.lng } : undefined
+        }, 
+        maxBuddies: form.maxBuddies 
+      };
       const { data } = await api.post('/posts', postData);
       toast.success('Activity posted! 🎉');
       navigate(`/post/${data.post._id}`);
@@ -104,6 +117,18 @@ const CreatePost = () => {
                 </label>
                 <input name="area" value={form.area} onChange={handleChange} className="input-field" placeholder="e.g., Bandra West" />
               </div>
+            </div>
+
+            <div>
+              <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                <MapPin size={12} /> Exact Location (Optional)
+              </label>
+              <LocationPicker 
+                initialPosition={form.lat && form.lng ? { lat: form.lat, lng: form.lng } : null} 
+                onLocationSelect={(lat, lng, address) => {
+                  setForm(prev => ({ ...prev, lat, lng, address }));
+                }} 
+              />
             </div>
 
             <div>

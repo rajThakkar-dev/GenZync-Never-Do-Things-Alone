@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import CategoryBadge from '../components/CategoryBadge';
 import { formatDate, formatTime, getDefaultAvatar } from '../utils/constants';
 import toast from 'react-hot-toast';
+import LocationViewer from '../components/LocationViewer';
 
 const PostDetail = () => {
   const { id } = useParams();
@@ -128,6 +129,18 @@ const PostDetail = () => {
                 </div>
               ))}
             </div>
+
+            {/* Exact Location Map */}
+            {post.location?.coordinates?.lat && post.location?.coordinates?.lng && (
+              <div style={{ marginBottom: 20 }}>
+                <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginBottom: 10 }}>Exact Location</p>
+                <LocationViewer 
+                  lat={post.location.coordinates.lat} 
+                  lng={post.location.coordinates.lng} 
+                  address={post.location.address || `${post.location.area ? post.location.area + ', ' : ''}${post.location.city}`} 
+                />
+              </div>
+            )}
 
             {/* Progress bar */}
             <div style={{ height: 10, background: 'var(--stroke-light)', border: '2px solid var(--stroke)', borderRadius: 0, overflow: 'hidden', marginBottom: 20 }}>

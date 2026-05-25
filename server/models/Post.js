@@ -35,6 +35,10 @@ const postSchema = new mongoose.Schema({
       type: String,
       default: ''
     },
+    address: {
+      type: String,
+      default: ''
+    },
     coordinates: {
       lat: { type: Number, default: null },
       lng: { type: Number, default: null }
