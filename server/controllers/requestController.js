@@ -153,4 +153,29 @@ const getOutgoingRequests = async (req, res, next) => {
   }
 };
 
-module.exports = { sendRequest, handleRequest, getIncomingRequests, getOutgoingRequests };
+// @desc    Cancel/Delete sent request
+// @route   DELETE /api/requests/:postId
+const cancelRequest = async (req, res, next) => {
+  try {
+    const joinRequest = await JoinRequest.findOne({
+      post: req.params.postId,
+      sender: req.user._id
+    });
+
+    if (!joinRequest) {
+      return res.status(404).json({ message: 'Request not found' });
+    }
+
+    if (joinRequest.status === 'accepted') {
+      return res.status(400).json({ message: 'Cannot cancel an accepted request. Please contact the organizer.' });
+    }
+
+    await joinRequest.deleteOne();
+
+    res.status(200).json({ success: true, message: 'Request cancelled' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { sendRequest, handleRequest, getIncomingRequests, getOutgoingRequests, cancelRequest };
