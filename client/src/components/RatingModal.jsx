@@ -29,17 +29,17 @@ const RatingModal = ({ isOpen, onClose, onSubmit, targetName }) => {
 
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={onClose}>
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'var(--modal-overlay)' }} />
       <div className="brutal-card animate-fade-in-up" style={{ position: 'relative', width: '100%', maxWidth: 440, padding: 28 }} onClick={e => e.stopPropagation()}>
-        <button onClick={onClose} style={{ position: 'absolute', top: 14, right: 14, background: 'transparent', border: 'none', cursor: 'pointer' }}>
+        <button onClick={onClose} style={{ position: 'absolute', top: 14, right: 14, background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--on-surface)' }}>
           <X size={20} />
         </button>
 
-        <h3 className="font-display" style={{ fontSize: 24, marginBottom: 4 }}>RATE {targetName?.toUpperCase()}</h3>
+        <h3 className="font-display" style={{ fontSize: 24, marginBottom: 4, color: 'var(--on-surface)' }}>RATE {targetName?.toUpperCase()}</h3>
         <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginBottom: 24 }}>How was your experience?</p>
 
         {/* Stitching line */}
-        <div style={{ height: 3, background: 'var(--cyber-lime)', border: '1px solid #000', marginBottom: 24 }} />
+        <div style={{ height: 3, background: 'var(--cyber-lime)', border: '1px solid var(--stroke)', marginBottom: 24 }} />
 
         <form onSubmit={handleSubmit}>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 16 }}>
@@ -49,7 +49,7 @@ const RatingModal = ({ isOpen, onClose, onSubmit, targetName }) => {
                 onMouseEnter={() => setHoveredStar(s)}
                 onMouseLeave={() => setHoveredStar(0)}
                 style={{ background: 'transparent', border: 'none', cursor: 'pointer', transition: 'transform 0.1s', transform: s <= (hoveredStar || stars) ? 'scale(1.2)' : 'scale(1)' }}>
-                <Star size={38} style={{ fill: s <= (hoveredStar || stars) ? '#f59e0b' : 'transparent', color: s <= (hoveredStar || stars) ? '#f59e0b' : '#9ca3af', transition: 'all 0.1s' }} />
+                <Star size={38} style={{ fill: s <= (hoveredStar || stars) ? '#f59e0b' : 'transparent', color: s <= (hoveredStar || stars) ? '#f59e0b' : 'var(--stroke-light)', transition: 'all 0.1s' }} />
               </button>
             ))}
           </div>

@@ -16,17 +16,17 @@ const ActivityPickerModal = ({ isOpen, onClose, activities, onSelect }) => {
       style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
       onClick={onClose}
     >
-      <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} />
+      <div style={{ position: 'absolute', inset: 0, background: 'var(--modal-overlay)' }} />
       <div
         className="brutal-card animate-fade-in-up"
         style={{ position: 'relative', width: '100%', maxWidth: 440, padding: 24, maxHeight: '80vh', overflowY: 'auto' }}
         onClick={e => e.stopPropagation()}
       >
-        <h3 className="font-display" style={{ fontSize: 20, marginBottom: 6 }}>PICK AN ACTIVITY</h3>
+        <h3 className="font-display" style={{ fontSize: 20, marginBottom: 6, color: 'var(--on-surface)' }}>PICK AN ACTIVITY</h3>
         <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginBottom: 20 }}>
           Choose which shared activity you want to rate for
         </p>
-        <div style={{ height: 3, background: 'var(--cyber-lime)', border: '1px solid #000', marginBottom: 20 }} />
+        <div style={{ height: 3, background: 'var(--cyber-lime)', border: '1px solid var(--stroke)', marginBottom: 20 }} />
 
         {activities.length === 0 ? (
           <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', textAlign: 'center', padding: '24px 0' }}>
@@ -40,15 +40,15 @@ const ActivityPickerModal = ({ isOpen, onClose, activities, onSelect }) => {
                 onClick={() => onSelect(a)}
                 style={{
                   textAlign: 'left', width: '100%',
-                  background: '#fff', border: '2px solid #000', borderRadius: 4,
+                  background: 'var(--surface)', border: '2px solid var(--stroke)', borderRadius: 4,
                   padding: '12px 16px', cursor: 'pointer',
-                  boxShadow: '3px 3px 0 0 #000',
+                  boxShadow: '3px 3px 0 0 var(--stroke)',
                   transition: 'transform 0.08s, box-shadow 0.08s',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '5px 5px 0 0 #000'; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '3px 3px 0 0 #000'; }}
+                onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '5px 5px 0 0 var(--stroke)'; }}
+                onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '3px 3px 0 0 var(--stroke)'; }}
               >
-                <p className="font-headline" style={{ fontSize: 14, color: '#000' }}>{a.title}</p>
+                <p className="font-headline" style={{ fontSize: 14, color: 'var(--on-surface)' }}>{a.title}</p>
                 <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginTop: 4 }}>
                   {formatDate(a.dateTime)} · {a.location?.city}
                 </p>
@@ -141,7 +141,7 @@ const Profile = () => {
 
   if (loading) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: 36, height: 36, border: '4px solid #000', borderTopColor: 'var(--cyber-lime)', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
+      <div style={{ width: 36, height: 36, border: '4px solid var(--stroke)', borderTopColor: 'var(--cyber-lime)', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
@@ -163,7 +163,7 @@ const Profile = () => {
         {/* Profile header card */}
         <div className="brutal-card animate-fade-in-up" style={{ overflow: 'hidden', marginBottom: 24 }}>
           {/* Header strip */}
-          <div style={{ background: 'var(--deep-purple)', padding: '14px 24px', borderBottom: '2px solid #000' }}>
+          <div style={{ background: 'var(--deep-purple)', padding: '14px 24px', borderBottom: '2px solid var(--stroke)' }}>
             <p className="font-label-caps" style={{ color: 'var(--cyber-lime)' }}>👤 User Profile</p>
           </div>
 
@@ -171,8 +171,8 @@ const Profile = () => {
             {/* Avatar */}
             <div style={{ flexShrink: 0 }}>
               {profileUser.profilePhoto
-                ? <img src={profileUser.profilePhoto} alt="" style={{ width: 100, height: 100, borderRadius: '50%', objectFit: 'cover', border: '4px solid #000', boxShadow: '5px 5px 0 0 #000' }} />
-                : <div style={{ width: 100, height: 100, borderRadius: '50%', background: 'var(--cyber-lime)', border: '4px solid #000', boxShadow: '5px 5px 0 0 #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 32 }}>
+                ? <img src={profileUser.profilePhoto} alt="" style={{ width: 100, height: 100, borderRadius: '50%', objectFit: 'cover', border: '4px solid var(--stroke)', boxShadow: '5px 5px 0 0 var(--stroke)' }} />
+                : <div style={{ width: 100, height: 100, borderRadius: '50%', background: 'var(--cyber-lime)', border: '4px solid var(--stroke)', boxShadow: '5px 5px 0 0 var(--stroke)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 32, color: '#000' }}>
                   {getDefaultAvatar(profileUser.name)}
                 </div>
               }
@@ -180,7 +180,7 @@ const Profile = () => {
 
             {/* Info */}
             <div style={{ flex: 1, minWidth: 200 }}>
-              <h1 className="font-display" style={{ fontSize: 28, textTransform: 'uppercase', marginBottom: 4 }}>{profileUser.name}</h1>
+              <h1 className="font-display" style={{ fontSize: 28, textTransform: 'uppercase', marginBottom: 4, color: 'var(--on-surface)' }}>{profileUser.name}</h1>
               {profileUser.city && (
                 <p className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--on-surface-muted)', marginBottom: 8 }}>
                   <MapPin size={12} /> {profileUser.city}
@@ -192,7 +192,7 @@ const Profile = () => {
               {profileUser.interests?.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
                   {profileUser.interests.map(interest => (
-                    <span key={interest} className="font-label-caps" style={{ background: '#fff', border: '2px solid #000', borderRadius: 9999, padding: '3px 10px', fontSize: 10, boxShadow: '2px 2px 0 0 #000' }}>
+                    <span key={interest} className="font-label-caps" style={{ background: 'var(--surface)', border: '2px solid var(--stroke)', borderRadius: 9999, padding: '3px 10px', fontSize: 10, boxShadow: '2px 2px 0 0 var(--stroke)', color: 'var(--on-surface)' }}>
                       {interest}
                     </span>
                   ))}
@@ -206,8 +206,8 @@ const Profile = () => {
                   { val: buddyCount || 0, label: 'Buddies' },
                   { val: profileUser.rating > 0 ? `${profileUser.rating.toFixed(1)}⭐` : '—', label: `${profileUser.ratingCount} ratings` },
                 ].map((s, i) => (
-                  <div key={i} style={{ padding: '10px 20px', borderRight: i < 2 ? '2px solid #000' : 'none', textAlign: 'center' }}>
-                    <p className="font-display" style={{ fontSize: 20 }}>{s.val}</p>
+                  <div key={i} style={{ padding: '10px 20px', borderRight: i < 2 ? '2px solid var(--stroke)' : 'none', textAlign: 'center' }}>
+                    <p className="font-display" style={{ fontSize: 20, color: 'var(--on-surface)' }}>{s.val}</p>
                     <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', fontSize: 9 }}>{s.label}</p>
                   </div>
                 ))}
@@ -244,14 +244,14 @@ const Profile = () => {
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: 6, marginBottom: 20, background: '#fff', border: '2px solid #000', borderRadius: 4, padding: 6, boxShadow: 'var(--brutal-shadow)' }}>
+        <div style={{ display: 'flex', gap: 6, marginBottom: 20, background: 'var(--surface)', border: '2px solid var(--stroke)', borderRadius: 4, padding: 6, boxShadow: 'var(--brutal-shadow)' }}>
           {tabs.map(t => (
             <button key={t.key} onClick={() => setActiveTab(t.key)}
               className={`brutal-tab ${activeTab === t.key ? 'active' : ''}`}
               style={{ flex: 1, fontSize: 11 }}>
               {t.label}
               {t.count > 0 && (
-                <span style={{ marginLeft: 6, background: activeTab === t.key ? '#000' : 'var(--cyber-lime)', color: activeTab === t.key ? 'var(--cyber-lime)' : '#000', border: '1px solid #000', borderRadius: 9999, padding: '0 6px', fontSize: 9 }}>
+                <span style={{ marginLeft: 6, background: activeTab === t.key ? 'var(--stroke)' : 'var(--cyber-lime)', color: activeTab === t.key ? 'var(--surface)' : '#000', border: '1px solid var(--stroke)', borderRadius: 9999, padding: '0 6px', fontSize: 9 }}>
                   {t.count}
                 </span>
               )}
@@ -277,9 +277,9 @@ const Profile = () => {
               ? activitiesJoined.map(p => (
                 <Link key={p._id} to={`/post/${p._id}`} style={{ textDecoration: 'none' }}>
                   <div className="brutal-card" style={{ padding: '14px 18px', transition: 'transform 0.08s, box-shadow 0.08s' }}
-                    onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '6px 6px 0 0 #000'; }}
+                    onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '6px 6px 0 0 var(--stroke)'; }}
                     onMouseLeave={e => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = 'var(--brutal-shadow)'; }}>
-                    <h3 className="font-headline" style={{ fontSize: 15, color: '#000' }}>{p.title}</h3>
+                    <h3 className="font-headline" style={{ fontSize: 15, color: 'var(--on-surface)' }}>{p.title}</h3>
                     <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginTop: 4 }}>{formatDate(p.dateTime)} · {p.location?.city}</p>
                   </div>
                 </Link>
@@ -297,14 +297,14 @@ const Profile = () => {
               ? ratings.map(r => (
                 <div key={r._id} className="brutal-card" style={{ padding: '16px 18px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--cyber-lime)', border: '2px solid #000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 12 }}>
+                    <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--cyber-lime)', border: '2px solid var(--stroke)', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 12 }}>
                       {getDefaultAvatar(r.from?.name)}
                     </div>
                     <div style={{ flex: 1 }}>
-                      <p className="font-headline" style={{ fontSize: 13 }}>{r.from?.name}</p>
+                      <p className="font-headline" style={{ fontSize: 13, color: 'var(--on-surface)' }}>{r.from?.name}</p>
                       <div style={{ display: 'flex', gap: 3, marginTop: 2 }}>
                         {[1, 2, 3, 4, 5].map(s => (
-                          <Star key={s} size={12} style={{ fill: s <= r.stars ? '#f59e0b' : 'transparent', color: s <= r.stars ? '#f59e0b' : '#d1d5db' }} />
+                          <Star key={s} size={12} style={{ fill: s <= r.stars ? '#f59e0b' : 'transparent', color: s <= r.stars ? '#f59e0b' : 'var(--stroke-light)' }} />
                         ))}
                       </div>
                     </div>
