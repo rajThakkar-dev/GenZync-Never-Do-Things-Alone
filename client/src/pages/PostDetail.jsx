@@ -17,8 +17,10 @@ const PostDetail = () => {
   const [userRequestStatus, setUserRequestStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [requesting, setRequesting] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState({});
+  const [confirmModal, setConfirmModal] = useState({ isOpen: false, type: null, message: '' });
 
   useEffect(() => { fetchPost(); }, [id]);
 
@@ -45,8 +47,30 @@ const PostDetail = () => {
     finally { setRequesting(false); }
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm('Delete this activity?')) return;
+  const handleCancelRequest = () => {
+    setConfirmModal({ isOpen: true, type: 'cancel', message: 'Are you sure you want to cancel your join request?' });
+  };
+
+  const executeCancelRequest = async () => {
+    setConfirmModal({ isOpen: false, type: null, message: '' });
+    setCancelling(true);
+    try {
+      await api.delete(`/requests/${id}`);
+      setUserRequestStatus(null);
+      toast.success('Join request cancelled');
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || 'Failed to cancel request');
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const handleDelete = () => {
+    setConfirmModal({ isOpen: true, type: 'delete', message: 'Are you sure you want to delete this activity? This cannot be undone.' });
+  };
+
+  const executeDelete = async () => {
+    setConfirmModal({ isOpen: false, type: null, message: '' });
     try {
       await api.delete(`/posts/${id}`);
       toast.success('Post deleted');
@@ -213,9 +237,14 @@ const PostDetail = () => {
                     </Link>
                   </div>
                 ) : userRequestStatus === 'pending' ? (
-                  <span className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--status-warning-bg)', color: 'var(--status-warning-text)', border: '2px solid var(--stroke)', borderRadius: 4, padding: '12px 16px' }}>
-                    ⏳ Request pending — hang tight!
-                  </span>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
+                    <span className="font-label-caps" style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6, background: 'var(--status-warning-bg)', color: 'var(--status-warning-text)', border: '2px solid var(--stroke)', borderRadius: 4, padding: '12px 16px' }}>
+                      ⏳ Request pending — hang tight!
+                    </span>
+                    <button onClick={handleCancelRequest} disabled={cancelling} className="btn-secondary" style={{ padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                      {cancelling ? <div style={{ width: 16, height: 16, border: '2px solid var(--on-surface)', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} /> : <><X size={16} /> Cancel</>}
+                    </button>
+                  </div>
                 ) : userRequestStatus === 'declined' ? (
                   <span className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--status-error-bg)', border: '2px solid var(--stroke)', borderRadius: 4, padding: '12px 16px', color: 'var(--status-error-text)' }}>
                     <X size={16} /> Request declined
@@ -237,6 +266,35 @@ const PostDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* Confirmation Modal */}
+      {confirmModal.isOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div className="brutal-card animate-fade-in-up" style={{ background: 'var(--bg)', padding: 24, maxWidth: 400, width: '100%' }}>
+            <h3 className="font-headline" style={{ fontSize: 20, marginBottom: 12, color: 'var(--on-surface)' }}>Confirm Action</h3>
+            <p style={{ color: 'var(--on-surface-muted)', marginBottom: 24, lineHeight: 1.5 }}>
+              {confirmModal.message}
+            </p>
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
+              <button 
+                onClick={() => setConfirmModal({ isOpen: false, type: null, message: '' })} 
+                className="btn-secondary font-label-caps" 
+                style={{ padding: '10px 16px', fontSize: 13 }}
+              >
+                Go Back
+              </button>
+              <button 
+                onClick={confirmModal.type === 'cancel' ? executeCancelRequest : executeDelete} 
+                className="btn-danger font-label-caps" 
+                style={{ padding: '10px 16px', fontSize: 13 }}
+              >
+                Yes, I'm sure
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
     </div>
   );
