@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { MapPin, Calendar, Clock, Users, ArrowLeft, Send, UserPlus, Check, X, Edit, Trash2, Loader2 } from 'lucide-react';
+import { MapPin, Calendar, Clock, Users, ArrowLeft, Send, UserPlus, Check, X, Edit, Trash2, Loader2, FileText, AlignLeft, Tag } from 'lucide-react';
 import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import CategoryBadge from '../components/CategoryBadge';
-import { formatDate, formatTime, getDefaultAvatar } from '../utils/constants';
+import { formatDate, formatTime, getDefaultAvatar, CATEGORIES } from '../utils/constants';
 import toast from 'react-hot-toast';
 import LocationViewer from '../components/LocationViewer';
+import LocationPicker from '../components/LocationPicker';
 
 const PostDetail = () => {
   const { id } = useParams();
@@ -30,7 +31,24 @@ const PostDetail = () => {
       setPost(data.post);
       setBuddies(data.buddies || []);
       setUserRequestStatus(data.userRequestStatus);
-      setEditForm({ title: data.post.title, description: data.post.description });
+      const formatLocalDatetime = (dateStr) => {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      };
+
+      setEditForm({ 
+        title: data.post.title, 
+        description: data.post.description,
+        category: data.post.category || '',
+        dateTime: formatLocalDatetime(data.post.dateTime),
+        city: data.post.location?.city || '',
+        area: data.post.location?.area || '',
+        lat: data.post.location?.coordinates?.lat || null,
+        lng: data.post.location?.coordinates?.lng || null,
+        address: data.post.location?.address || '',
+        maxBuddies: data.post.maxBuddies || 2,
+      });
     } catch {
       toast.error('Post not found');
       navigate('/feed');
@@ -78,10 +96,32 @@ const PostDetail = () => {
     } catch (err) { toast.error(err.message); }
   };
 
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+    setEditForm(prev => ({ ...prev, [name]: name === 'maxBuddies' ? parseInt(value) || '' : value }));
+  };
+
   const handleEdit = async (e) => {
     e.preventDefault();
+    if (!editForm.title || !editForm.description || !editForm.category || !editForm.dateTime || !editForm.city) { 
+      toast.error('Please fill all required fields'); 
+      return; 
+    }
     try {
-      const { data } = await api.put(`/posts/${id}`, editForm);
+      const postData = { 
+        title: editForm.title, 
+        description: editForm.description, 
+        category: editForm.category, 
+        dateTime: editForm.dateTime, 
+        location: { 
+          city: editForm.city, 
+          area: editForm.area,
+          address: editForm.address,
+          coordinates: (editForm.lat && editForm.lng) ? { lat: editForm.lat, lng: editForm.lng } : undefined
+        }, 
+        maxBuddies: editForm.maxBuddies 
+      };
+      const { data } = await api.put(`/posts/${id}`, postData);
       setPost(data.post);
       setEditing(false);
       toast.success('Post updated!');
@@ -121,23 +161,8 @@ const PostDetail = () => {
           </div>
 
           <div style={{ padding: 24 }}>
-            {editing ? (
-              <form onSubmit={handleEdit} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
-                <input value={editForm.title} onChange={e => setEditForm({ ...editForm, title: e.target.value })}
-                  className="input-field font-headline" style={{ fontSize: 20 }} />
-                <textarea value={editForm.description} onChange={e => setEditForm({ ...editForm, description: e.target.value })}
-                  className="input-field" rows={4} style={{ resize: 'none' }} />
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button type="submit" className="btn-primary" style={{ padding: '8px 16px', fontSize: 12 }}>Save</button>
-                  <button type="button" onClick={() => setEditing(false)} className="btn-secondary" style={{ padding: '8px 16px', fontSize: 12 }}>Cancel</button>
-                </div>
-              </form>
-            ) : (
-              <>
-                <h1 className="font-headline" style={{ fontSize: 'clamp(20px,4vw,30px)', marginBottom: 10, lineHeight: 1.3, color: 'var(--on-surface)' }}>{post.title}</h1>
-                <p style={{ color: 'var(--on-surface-muted)', lineHeight: 1.7, marginBottom: 20 }}>{post.description}</p>
-              </>
-            )}
+            <h1 className="font-headline" style={{ fontSize: 'clamp(20px,4vw,30px)', marginBottom: 10, lineHeight: 1.3, color: 'var(--on-surface)' }}>{post.title}</h1>
+            <p style={{ color: 'var(--on-surface-muted)', lineHeight: 1.7, marginBottom: 20 }}>{post.description}</p>
 
             {/* Meta info */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20, padding: 16, background: 'var(--bg)', border: '2px solid var(--stroke)', borderRadius: 4 }}>
@@ -291,6 +316,95 @@ const PostDetail = () => {
                 Yes, I'm sure
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editing && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div className="brutal-card animate-fade-in-up" style={{ background: 'var(--bg)', padding: 24, maxWidth: 500, width: '100%', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+              <h3 className="font-headline" style={{ fontSize: 20, color: 'var(--on-surface)' }}>Edit Activity</h3>
+              <button onClick={() => setEditing(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--on-surface)', display: 'flex' }}><X size={20} /></button>
+            </div>
+            
+            <form onSubmit={handleEdit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div>
+                <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                  <FileText size={12} /> Title *
+                </label>
+                <input name="title" value={editForm.title} onChange={handleEditChange} className="input-field font-headline"
+                  placeholder="e.g., Morning run at the park" maxLength={100} required style={{ fontSize: 18 }} />
+              </div>
+
+              <div>
+                <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                  <AlignLeft size={12} /> Description *
+                </label>
+                <textarea name="description" value={editForm.description} onChange={handleEditChange} className="input-field"
+                  placeholder="Describe the activity, what to expect, skill level needed..." rows={4} maxLength={1000} required style={{ resize: 'none' }} />
+                <p className="font-label-caps" style={{ color: 'var(--on-surface-muted)', marginTop: 4 }}>{editForm.description?.length || 0}/1000</p>
+              </div>
+
+              <div>
+                <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                  <Tag size={12} /> Category *
+                </label>
+                <select name="category" value={editForm.category} onChange={handleEditChange} className="input-field" required>
+                  <option value="">Select a category</option>
+                  {CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.emoji} {c.label}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                  <Calendar size={12} /> Date & Time *
+                </label>
+                <input type="datetime-local" name="dateTime" value={editForm.dateTime} onChange={handleEditChange}
+                  className="input-field" required />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                    <MapPin size={12} /> City *
+                  </label>
+                  <input name="city" value={editForm.city} onChange={handleEditChange} className="input-field" placeholder="e.g., Mumbai" required />
+                </div>
+                <div>
+                  <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                    <MapPin size={12} /> Area
+                  </label>
+                  <input name="area" value={editForm.area} onChange={handleEditChange} className="input-field" placeholder="e.g., Bandra West" />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                  <MapPin size={12} /> Exact Location (Optional)
+                </label>
+                <LocationPicker 
+                  initialPosition={editForm.lat && editForm.lng ? { lat: editForm.lat, lng: editForm.lng } : null} 
+                  onLocationSelect={(lat, lng, address) => {
+                    setEditForm(prev => ({ ...prev, lat, lng, address }));
+                  }} 
+                />
+              </div>
+
+              <div>
+                <label className="font-label-caps" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, color: 'var(--on-surface)' }}>
+                  <Users size={12} /> Max Buddies *
+                </label>
+                <input type="number" name="maxBuddies" value={editForm.maxBuddies} onChange={handleEditChange}
+                  className="input-field" style={{ width: 100 }} min={1} max={20} required />
+              </div>
+
+              <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+                <button type="submit" className="btn-primary" style={{ padding: '12px 16px', fontSize: 14, flex: 1 }}>Save Changes</button>
+                <button type="button" onClick={() => setEditing(false)} className="btn-secondary" style={{ padding: '12px 16px', fontSize: 14 }}>Cancel</button>
+              </div>
+            </form>
           </div>
         </div>
       )}
