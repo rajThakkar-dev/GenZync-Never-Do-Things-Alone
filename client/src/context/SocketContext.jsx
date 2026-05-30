@@ -13,7 +13,7 @@ export const SocketProvider = ({ children }) => {
 
   useEffect(() => {
     if (user) {
-      const newSocket = io('/', {
+      const newSocket = io(import.meta.env.BACKEND_URL || '/', {
         withCredentials: true,
         auth: { token: document.cookie.split('token=')[1]?.split(';')[0] }
       });
