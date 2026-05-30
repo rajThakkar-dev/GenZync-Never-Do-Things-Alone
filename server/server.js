@@ -21,7 +21,7 @@ const server = http.createServer(app);
 // Socket.io setup
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
     credentials: true
   }
 });
@@ -31,7 +31,7 @@ setupSocket(io);
 
 // Middleware
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
   credentials: true
 }));
 app.use(express.json());
@@ -80,13 +80,13 @@ cron.schedule('*/15 * * * *', async () => {
 // Connect to MongoDB and start server
 const PORT = process.env.PORT || 5000;
 
-mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/buddyfinder')
+mongoose.connect(process.env.DATABASE_URL || process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/buddyfinder')
   .then(() => {
     console.log('✅ MongoDB connected');
     server.listen(PORT, () => {
       console.log(`🚀 Server running on port ${PORT}`);
       console.log(`📡 Socket.io ready`);
-      console.log(`🌐 Client URL: ${process.env.CLIENT_URL || 'http://localhost:5173'}`);
+      console.log(`🌐 Client URL: ${process.env.FRONTEND_URL || 'http://localhost:5173'}`);
     });
   })
   .catch((err) => {

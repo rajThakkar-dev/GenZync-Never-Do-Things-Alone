@@ -28,9 +28,6 @@ const Navbar = () => {
           {/* Logo */}
           <Link to={user ? '/feed' : '/'} style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
             <img src={GenZyncLogo} alt="GenZync" style={{ width: 36, height: 36, objectFit: 'contain' }} />
-            <span className="font-headline" style={{ fontSize: 18, color: 'var(--on-surface)', display: 'none' }} id="nav-brand">
-              GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span>
-            </span>
             <span className="font-headline" style={{ fontSize: 18, color: 'var(--on-surface)' }}>
               GenZ<span style={{ color: 'var(--hot-pink-dark)' }}>ync</span>
             </span>
@@ -72,7 +69,7 @@ const Navbar = () => {
                     ? <img src={user.profilePhoto} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--stroke)' }} />
                     : <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--cyber-lime)', border: '2px solid var(--stroke)', color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 900, fontFamily: 'Montserrat' }}>{getInitials(user.name)}</div>
                   }
-                  <span className="font-label-caps" style={{ maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</span>
+                  <span className="font-label-caps hidden-mobile" style={{ maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.name}</span>
                 </button>
 
                 {profileOpen && (
