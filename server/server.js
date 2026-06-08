@@ -77,6 +77,31 @@ cron.schedule('*/15 * * * *', async () => {
   }
 });
 
+// Keep-alive self-ping every 14 minutes 30 seconds (870000ms)
+// Prevents free-tier hosting from sleeping due to inactivity
+const KEEP_ALIVE_INTERVAL = 14.5 * 60 * 1000; // 14m 30s
+
+setInterval(async () => {
+  const backendUrl = process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 5000}`;
+  const pingUrl = `${backendUrl}/api/health`;
+
+  try {
+    const protocol = pingUrl.startsWith('https') ? require('https') : require('http');
+
+    const req = protocol.get(pingUrl, (res) => {
+      console.log(`🏓 Keep-alive ping sent | Status: ${res.statusCode} | ${new Date().toLocaleTimeString()}`);
+    });
+
+    req.on('error', (err) => {
+      console.error(`❌ Keep-alive ping failed: ${err.message}`);
+    });
+
+    req.end();
+  } catch (err) {
+    console.error(`❌ Keep-alive ping error: ${err.message}`);
+  }
+}, KEEP_ALIVE_INTERVAL);
+
 // Connect to MongoDB and start server
 const PORT = process.env.PORT || 5000;
 
